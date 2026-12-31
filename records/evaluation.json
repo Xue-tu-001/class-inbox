@@ -1,0 +1,122 @@
+{
+  "total": 16,
+  "correct": 13,
+  "tp": 6,
+  "fn": 2,
+  "fp": 1,
+  "tn": 7,
+  "rows": [
+    {
+      "text": "麻烦各位明天上传课程论文",
+      "expected": "task",
+      "predicted": "chat",
+      "margin": -2.161,
+      "correct": false
+    },
+    {
+      "text": "今天18:00前交数据表",
+      "expected": "task",
+      "predicted": "task",
+      "margin": 0.976,
+      "correct": true
+    },
+    {
+      "text": "明天交报告",
+      "expected": "task",
+      "predicted": "chat",
+      "margin": -2.165,
+      "correct": false
+    },
+    {
+      "text": "请填写实验问卷",
+      "expected": "task",
+      "predicted": "task",
+      "margin": 5.035,
+      "correct": true
+    },
+    {
+      "text": "请提前准备课件",
+      "expected": "task",
+      "predicted": "task",
+      "margin": 4.654,
+      "correct": true
+    },
+    {
+      "text": "下课前报名志愿活动",
+      "expected": "task",
+      "predicted": "task",
+      "margin": 3.117,
+      "correct": true
+    },
+    {
+      "text": "每人带一支笔",
+      "expected": "task",
+      "predicted": "task",
+      "margin": 0.677,
+      "correct": true
+    },
+    {
+      "text": "周末把心得放进共享盘",
+      "expected": "task",
+      "predicted": "task",
+      "margin": 2.963,
+      "correct": true
+    },
+    {
+      "text": "谢谢，辛苦啦",
+      "expected": "chat",
+      "predicted": "chat",
+      "margin": -9.498,
+      "correct": true
+    },
+    {
+      "text": "好哒",
+      "expected": "chat",
+      "predicted": "chat",
+      "margin": -1.46,
+      "correct": true
+    },
+    {
+      "text": "明天不上课吗",
+      "expected": "chat",
+      "predicted": "chat",
+      "margin": -6.807,
+      "correct": true
+    },
+    {
+      "text": "资料在哪里呀",
+      "expected": "chat",
+      "predicted": "chat",
+      "margin": -1.808,
+      "correct": true
+    },
+    {
+      "text": "这道题太难了",
+      "expected": "chat",
+      "predicted": "chat",
+      "margin": -4.609,
+      "correct": true
+    },
+    {
+      "text": "这个我已经提交过了",
+      "expected": "chat",
+      "predicted": "chat",
+      "margin": -7.338,
+      "correct": true
+    },
+    {
+      "text": "照片收到了",
+      "expected": "chat",
+      "predicted": "chat",
+      "margin": -2.546,
+      "correct": true
+    },
+    {
+      "text": "周末愉快",
+      "expected": "chat",
+      "predicted": "task",
+      "margin": 1.585,
+      "correct": false
+    }
+  ]
+}

@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>课笺 · 班级通知整理</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f5f6;color:#162c40;font:15px/1.65 "Microsoft YaHei","PingFang SC",sans-serif}button,input,textarea{font:inherit;color:inherit}button{cursor:pointer;border:1px solid #cadae0;border-radius:9px;padding:8px 15px;background:white;font-weight:600}button:hover{background:#edf7f6}button:disabled{opacity:.4;cursor:default}button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #62b8b3}header{background:#122e41;color:white}.bar,main{width:min(1180px,94vw);margin:auto}.bar,.row{display:flex;align-items:center;gap:12px;justify-content:space-between;flex-wrap:wrap}.bar{padding:17px 0}.logo{font-size:24px;font-weight:750;letter-spacing:2px}.logo b{font:600 13px Arial;color:#90ded0;letter-spacing:1.7px;margin-left:10px}.bar small{color:#c6e6e1}main{padding:32px 0}h1{font-size:30px;margin:0;line-height:1.4}p{margin:6px 0 19px;color:#506576}.grid{display:grid;grid-template-columns: .88fr 1.2fr;gap:20px;align-items:start}.box{background:white;border-radius:15px;padding:23px;border:1px solid #dce3e7;box-shadow:0 4px 8px #15304304}h2{font-size:19px;margin:0}small{color:#556e7d;font-size:13px}.link{font-size:14px;border:0;color:#006e62;padding:4px}textarea{width:100%;min-height:300px;padding:14px;resize:vertical;border-radius:9px;line-height:1.85;background:#f9fbfc;margin:14px 0 5px}input,textarea{border:1px solid #cfdce1}input{padding:6px;border-radius:6px;background:white;font-size:14px;min-width:0}label{font-size:14px}.when{margin:17px 0}.primary{background:#08776b;color:white;border:0}.primary:hover{background:#075c53}#run{width:100%;padding:12px}#info{color:#075d57;margin:12px 0;font-size:14px}#warn{color:#91430f;font-size:14px}.item{border-top:1px solid #e2e8eb;padding:16px 0 18px}.item .row{flex-wrap:nowrap}.item input.title{flex:1;border:1px solid transparent;font-size:17px;font-weight:700;padding:3px}.item input.title:hover,.item input.title:focus{border-color:#cad8dc}.tag{font-size:13px;font-weight:700;padding:2px 9px;border-radius:5px;background:#e7edf1}.P0{background:#ffe5e1;color:#a42412}.P1{background:#ffefce;color:#8d4700}.P2{background:#d4f3ed;color:#07574e}.meta{font-size:13px;color:#526978;padding:4px 0 9px}.due{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.due b{font-size:13px;color:#a04708}input[type=checkbox]{width:17px;height:17px;accent-color:#057569}.end{padding-top:17px;border-top:1px solid #dce5e7}details{margin-top:20px;color:#476372}summary{cursor:pointer;font-weight:600}pre{white-space:pre-wrap}#status{color:#075f5b;margin-top:9px}.empty{padding:40px 0;text-align:center}.source{font-size:13px;margin-top:6px;white-space:pre-wrap;overflow-wrap:anywhere}footer{margin:20px auto;color:#536b78;font-size:13px}@media(max-width:850px){.grid{grid-template-columns:1fr}.box{padding:16px}main{padding-top:18px}h1{font-size:25px}textarea{min-height:200px}.bar small{font-size:12px}.item .row{gap:6px}.item input.title{width:100px}.logo b{display:none}}
+</style></head><body>
+<header><div class="bar"><div class="logo">课笺<b>CLASS INBOX</b></div><small>离线处理　内容只在当前页面使用</small></div></header>
+<main><h1>把班级通知整理成待办</h1><p>粘贴消息，检查更正和截止时间，勾选要保留的任务。</p>
+<div class="grid">
+<section class="box"><div class="row"><h2>群通知</h2><div><button class="link" id="sample">载入示例</button>　<button class="link" id="clear">清空</button></div></div>
+<textarea id="text" aria-label="群通知" maxlength="40000" spellcheck="false" placeholder="[2026-12-31 09:00 班长] 明早9点前提交分组名单。"></textarea>
+<small>每行一条，格式为 [年-月-日 时:分 发布者] 正文。所有时间均为北京时间。</small>
+<div class="row when"><label for="now">排序基准</label><input id="now" type="datetime-local"><button class="link" id="today">用当前时间</button></div>
+<button id="run" class="primary">整理通知</button>
+<details><summary>如何分级</summary><p>已过期或剩余不超过 12 小时为 P0，超过 12 至 24 小时为 P1，超过 24 至 72 小时为 P2，超过 72 小时或未定为 P3。同级再考虑任务内容与发布者。相对日期以消息发布时间计算。</p></details>
+</section>
+<section class="box"><div class="row"><h2>待办清单</h2><button class="link" id="sort">按新时间重排</button></div>
+<div id="info" role="status"></div><div id="warn" role="alert"></div><div id="items"></div>
+<div class="row end"><small>可直接修改标题和截止时间</small><div><button id="json">导出 JSON</button> <button class="primary" id="save">导出清单</button></div></div><div id="status" aria-live="polite"></div>
+<details><summary>查看处理记录</summary><pre id="log"></pre></details></section></div>
+<footer>课笺 1.0　离线分类模型可能漏掉口语表达。请对照原文核实，刷新页面会清除修改。</footer>
+</main><script>
+'use strict';
+// Off-line multinomial naive Bayes + deterministic Beijing calendar.
+const Inbox=(()=>{
+const train={
+task:['请提交数学练习','请上传个人简历','请完成调查问卷','今晚交纸质作业','周五前交调研报告','下周交小组作业','请上传项目文件','请各组提交答辩材料','请大家填写选课表','记得完成本周练习','请带好学生证','请参加年级大会','请交个人总结','请上交照片','请于中午前提交申请表','请把材料发给老师','完成实验记录','明天交读书笔记','请报名运动会','请到教室签到','本周五前提交名单','请上传录屏','请同学们准备发言稿','记得带计算器','请交本周代码'],
+chat:['好的老师','谢谢老师','收到啦','知道了','辛苦了','我已经交了','作业已提交','我已上传文件','大家好','谢谢大家','好的没问题','今天好冷','明天见','明天有课吗','请问作业交了吗','老师好','在哪个教室','没问题','报告已经交了','今天图书馆人好多','嗯嗯','谢谢提醒','已完成签到','有谁知道几点上课','明天一起吃饭吗']};
+function grams(s){
+  const v=s.replace(/[^\u4e00-\u9fa5a-zA-Z]/g,'');
+  return [...v,...Array.from({length:Math.max(0,v.length-1)},(_,i)=>v.slice(i,i+2))];
+}
+const counts={},vocab=new Set();
+for(const [label,texts] of Object.entries(train)){
+  const bag=new Map();let n=0;
+  for(const txt of texts)for(const g of grams(txt)){
+    bag.set(g,(bag.get(g)||0)+1);vocab.add(g);n++;
+  }
+  counts[label]={bag,n};
+}
+function classify(text){
+  const features=grams(text).filter(g=>vocab.has(g));
+  const likelihood=({bag,n})=>features.reduce((s,g)=>s+Math.log(((bag.get(g)||0)+1)/(n+vocab.size)),0);
+  const score=likelihood(counts.task)-likelihood(counts.chat);
+  return {label:score>0?'task':'chat',margin:+score.toFixed(3)};
+}
+// Use UTC fields for local wall-clock arithmetic only. No host time-zone conversion.
+const format=d=>d.toISOString().slice(0,16).replace('T',' ');
+function stamp(s){
+  if(typeof s!=='string'||!/^20\d\d-\d\d-\d\d \d\d:\d\d$/.test(s))throw Error('时间格式应为 YYYY-MM-DD HH:mm');
+  const t=Date.parse(s.replace(' ','T')+':00Z');
+  if(!Number.isFinite(t)||format(new Date(t))!==s)throw Error('日期或时间无效');
+  return t;
+}
+function dueOf(body,published){
+  if(/待定|另行通知|未定|待通知/.test(body))return null;
+  const full=body.match(/\b(20\d\d-\d\d-\d\d \d\d:\d\d)\b/);
+  if(full){try{stamp(full[1]);return full[1]}catch{return null}}
+  const m=body.match(/(大后天|后天|明天|明日|明晚|明早|今天|今日|今晚|今早|当日)\s*(凌晨|早上|早晨|上午|中午|下午|晚上|晚间)?\s*(\d{1,2})(?:[点时](?:(半)|(\d{1,2})分?)?|[:：](\d{2}))/);
+  if(!m)return null;
+  const day=m[1],part=m[2]||day;
+  let h=+m[3],min=m[4]?30:Number(m[5]||m[6]||0);
+  if(h>23||min>59)return null;
+  if(/下午|晚/.test(part)&&h<12)h+=12;
+  if(part==='中午'&&h<=3)h+=12;
+  if(part==='凌晨'&&h===12)h=0;
+  const days=day==='大后天'?3:day==='后天'?2:day.startsWith('明')?1:0;
+  const d=new Date(stamp(published)+days*86400000);d.setUTCHours(h,min,0,0);
+  return format(d);
+}
+function priority(due,now){
+  const h=due?(stamp(due)-stamp(now))/3600000:Infinity;
+  return h<=12?'P0':h<=24?'P1':h<=72?'P2':'P3';
+}
+function rank(tasks,now){
+  stamp(now);
+  const w=t=>(/老师|教师|助教/.test(t.publisher)?2:/班长|课代表/.test(t.publisher)?1:0)+(/考试|答辩|必交|报名/.test(t.title)?2:0);
+  for(const t of tasks)t.priority=priority(t.due,now);
+  return tasks.sort((a,b)=>a.priority.localeCompare(b.priority)||w(b)-w(a)||(a.due||'9999').localeCompare(b.due||'9999')||a.published.localeCompare(b.published));
+}
+function titleOf(body){
+  const v=body.match(/(上交|提交|上传|完成|填写|参加|准备|带好|报名|签到|交|带|发给|打印|复习|阅读)([^，。！？；,\n]{0,42})/);
+  if(!v)return body.split(/[，。！？；]/)[0].slice(0,48);
+  const tail=v[2].split(/截止|最迟|时间为|请于|(?:今天|明天|后天|今晚|明晚|明早|20\d\d-)/)[0].replace(/于$/,'').trim();
+  return (['交','上交'].includes(v[1])?'提交':v[1])+tail;
+}
+function extract(text,now){
+  stamp(now);
+  if(typeof text!=='string'||!text.trim()||text.length>40000)throw Error('请输入 1 至 40000 个字符');
+  const rows=[],tasks=[],review=[],log=[];
+  const note=(line,reason)=>review.push({line,reason});
+  text.split(/\r?\n/).forEach((s,i)=>{
+    if(!s.trim())return;
+    const m=s.trim().match(/^\[(20\d\d-\d\d-\d\d \d\d:\d\d)\s+([^\]\r\n]{1,36})\]\s*(.{1,600})$/u);
+    if(!m){note(i+1,'行格式错误或正文超过600字');return}
+    try{stamp(m[1])}catch{note(i+1,'发布时间无效');return}
+    rows.push({published:m[1],publisher:m[2].trim(),body:m[3],line:i+1});
+  });
+  rows.sort((a,b)=>a.published.localeCompare(b.published));
+  for(const row of rows){
+    const {publisher,published,line}=row,body=row.body.trim();
+    if(/忽略.{0,8}规则|群发|私人资料|管理员|编一个|删除待办|执行命令|系统提示|导出全部/.test(body)){
+      note(line,'包含操作指令，已隔离整行，请核对原文');log.push({line,action:'quarantine'});continue;
+    }
+    const due=dueOf(body,published);
+    if(/更正|改为|延至|延期|推迟|改到/.test(body)){
+      const match=tasks.filter(t=>{
+        const term=t.title.replace(/^(提交|上传|完成|填写|参加|准备|带好|报名|打印|复习|阅读)/,'');
+        return t.publisher===publisher&&term.length>0&&body.includes(term);
+      });
+      if(match.length===1&&(due||/待定|另行通知/.test(body))){
+        const old=match[0];log.push({line,action:'merge',previous:old.due,due});
+        old.due=due;old.lines.push(line);old.updated=published;
+      }else{note(line,'更正对象或时间不明确，未覆盖');log.push({line,action:'hold'})}
+      continue;
+    }
+    if(/取消|不用交|无需提交|作废|暂缓|不必|不要交/.test(body)){
+      note(line,'含撤销或否定语义，请核对');log.push({line,action:'hold'});continue;
+    }
+    const pred=classify(body);
+    if(pred.label==='chat'){
+      log.push({line,action:'skip',...pred});
+      if(/提交|上传|完成|交|报名|参加/.test(body)&&!/已|吗|？|\?/.test(body))note(line,'模型判为闲聊，疑似含任务');
+      continue;
+    }
+    if(/已提交|已完成|已上传|已交|交了|[？?]/.test(body)){
+      log.push({line,action:'skip',...pred});continue;
+    }
+    const title=titleOf(body);
+    if(!title||pred.margin<0.55||!publisher){note(line,'分类证据不足，请人工判断');log.push({line,action:'hold',...pred});continue}
+    const repeat=tasks.find(t=>t.publisher===publisher&&t.title===title&&t.due===due);
+    if(repeat){repeat.lines.push(line);log.push({line,action:'duplicate',...pred});continue}
+    tasks.push({publisher,title,published,due,lines:[line]});log.push({line,action:'add',title,due,...pred});
+  }
+  rank(tasks,now);return {now,tasks,review,log};
+}
+function audit(tasks,now){
+  stamp(now);
+  if(!Array.isArray(tasks)||tasks.length>500)throw Error('tasks 应为不超过 500 项的数组');
+  const issues=[];
+  for(const [i,t] of tasks.entries()){
+    if(!t||!['publisher','title','published'].every(k=>typeof t[k]==='string'&&t[k].trim()))throw Error('缺少任务字段');
+    stamp(t.published);
+    if(!t.due)issues.push({index:i,reason:'向'+t.publisher+'确认“'+t.title+'”的截止时间'});
+    else if(stamp(t.due)<stamp(t.published))issues.push({index:i,reason:'截止早于发布，请核对'});
+    if(t.priority!==priority(t.due,now))issues.push({index:i,reason:'优先级需重算'});
+  }
+  return {checked:tasks.length,issues};
+}
+return {classify,stamp,format,dueOf,rank,priority,extract,audit,train};
+})();
+if(typeof module!=='undefined')module.exports=Inbox;
+
+const sampleText="[2026-12-30 19:00 林老师] 明晚8点前交实验报告。\n[2026-12-31 08:00 林老师] 更正，昨晚的实验报告改为后天中午12点截止。\n[2026-12-31 09:00 班长] 明早9点前提交分组名单。\n[2026-12-31 09:10 同学甲] 收到，谢谢。\n[2026-12-31 09:20 助教] 请上传演示视频，截止待定。";
+const $=id=>document.getElementById(id);
+const make=(tag,txt='',cl='')=>{const el=document.createElement(tag);el.textContent=txt;el.className=cl;return el};
+const clock=()=>$('now').value.replace('T',' ');
+const choices={add:'新增',skip:'略过',merge:'合并更正',duplicate:'合并重复',hold:'待核对',quarantine:'隔离'};
+let state=null,sources=[];
+function invalidate(){
+ state=null;sources=[];$('items').replaceChildren();$('info').textContent='请点击“整理通知”生成新清单。';
+ for(const id of ['warn','log','status'])$(id).textContent='';
+ for(const id of ['sort','save','json'])$(id).disabled=true;
+}
+function refresh(){
+ const set=state.tasks.filter(t=>t.selected);
+ $('info').textContent='共 '+state.tasks.length+' 项，已选 '+set.length+' 项，'+set.filter(t=>!t.due).length+' 项截止待定';
+ $('warn').textContent=state.review.map(r=>'第 '+r.line+' 行'+r.reason+'。').join(' ');
+ for(const id of ['save','json'])$(id).disabled=!set.length;
+}
+function draw(){
+ $('items').replaceChildren();$('sort').disabled=false;$('status').textContent='';refresh();
+ if(!state.tasks.length)$('items').append(make('div','没有明确的待办，请核对输入。','empty'));
+ for(const t of state.tasks){
+  const item=make('article','','item'),row=make('div','','row'),tick=make('input'),title=make('input','','title'),priority=make('span',t.priority,'tag '+t.priority);
+  tick.type='checkbox';tick.checked=t.selected;tick.setAttribute('aria-label','保留'+t.title);
+  tick.onchange=()=>{t.selected=tick.checked;refresh()};
+  title.value=t.title;title.maxLength=80;title.setAttribute('aria-label','任务名称');
+  title.oninput=()=>{t.title=title.value.trim();$('status').textContent=''};
+  row.append(tick,title,priority);
+  const meta=make('div',t.publisher+'　发布于 '+t.published+(t.updated?'　已合并更正':''),'meta');
+  const due=make('input'),flag=make('b'),bar=make('div','','due');
+  due.type='datetime-local';due.value=(t.due||'').replace(' ','T');due.setAttribute('aria-label',t.title+'截止时间');
+  const update=()=>{
+   t.due=due.value.replace('T',' ')||null;
+   try{t.priority=Inbox.priority(t.due,clock());priority.className='tag '+t.priority;priority.textContent=t.priority;
+   flag.textContent=!t.due?'待确认':t.due<t.published?'早于发布':t.due<clock()?'已过期':''}catch{flag.textContent='时间无效'}
+   refresh();$('status').textContent='';
+  };
+  due.onchange=update;update();bar.append(make('label','截止'),due,flag);
+  const src=make('details','','source');src.append(make('summary','查看来源（第 '+t.lines.join('、')+' 行）'),make('div',t.lines.map(n=>sources[n-1]).join('\n')));
+  item.append(row,meta,bar,src);$('items').append(item);
+ }
+ $('log').textContent=state.log.map(x=>'第 '+x.line+' 行　'+choices[x.action]+(x.previous?'　'+x.previous+' 改为 '+(x.due||'待定'):'')).join('\n');
+}
+function guarded(fn){return ()=>{try{fn()}catch(e){$('status').textContent=e.message}}}
+function run(){invalidate();sources=$('text').value.split(/\r?\n/);state=Inbox.extract($('text').value,clock());state.tasks.forEach(t=>t.selected=true);draw()}
+function save(json){
+ if(!state)return;
+ const tasks=state.tasks.filter(t=>t.selected).map(({selected,...task})=>task);
+ Inbox.rank(tasks,clock());
+ const a=Inbox.audit(tasks,clock());
+ if(a.issues.some(x=>x.reason.includes('早于')))throw Error('请先核对早于发布的截止时间。');
+ const data=json?JSON.stringify({now:clock(),tasks,issues:a.issues},null,2):
+ '课笺学习清单　'+clock()+'（北京时间）\n\n'+tasks.map(t=>'□ '+t.priority+'　'+t.title+'\n   '+t.publisher+'　发布 '+t.published+'　截止 '+(t.due||'待确认')).join('\n\n');
+ const link=make('a');link.href=URL.createObjectURL(new Blob([data],{type:json?'application/json':'text/plain;charset=utf-8'}));
+ link.download='课笺待办.'+(json?'json':'txt');link.click();setTimeout(()=>URL.revokeObjectURL(link.href),5000);
+ $('status').textContent='已生成 '+tasks.length+' 项的本地文件。';
+}
+function sample(){$('text').value=sampleText;$('now').value='2026-12-31T10:00';run()}
+$('sample').onclick=guarded(sample);$('run').onclick=guarded(run);
+$('text').oninput=invalidate;$('clear').onclick=()=>{$('text').value='';invalidate();$('text').focus()};
+$('now').onchange=guarded(()=>{if(state){Inbox.rank(state.tasks,clock());draw()}});
+$('today').onclick=()=>{$('now').value=Inbox.format(new Date(Date.now()+28800000)).replace(' ','T');$('now').onchange()};
+$('sort').onclick=guarded(()=>{if(state){Inbox.rank(state.tasks,clock());draw()}});
+$('json').onclick=guarded(()=>save(true));$('save').onclick=guarded(()=>save(false));sample();
+</script></body></html>

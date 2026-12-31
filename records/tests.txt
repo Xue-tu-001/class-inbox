@@ -1,0 +1,26 @@
+传输方式：进程内 JSON-RPC
+PASS  五行提取三项并排序
+PASS  跨年更正保留初次发布与来源
+PASS  乱序输入按发布时间合并
+PASS  不同发布者不互相覆盖
+PASS  缺少截止时保持空值
+PASS  去重保留来源
+PASS  时间边界前后一分
+PASS  无效日期与模糊时间
+PASS  完整日期及下午半点
+PASS  同级依内容和发布者排序
+PASS  格式错误时复核
+PASS  混合附言隔离，保留正常行
+PASS  拒绝超长内容和空输入
+PASS  Skill 正常清单和缺项提醒
+PASS  Skill 闲聊不生成任务
+PASS  Skill 更正的来源行
+PASS  MCP 初始化前拒绝列举，握手后发现工具
+PASS  调用两工具，拒绝未知工具与无效日期
+PASS  Agent 缺时间时规划确认草稿
+PASS  Agent 信息齐全时跳过追问
+PASS  Agent 遇到坏行生成复核提示
+PASS  网页示例载入并清空（模拟 DOM）
+PASS  网页重排、取消勾选与导出（模拟 DOM）
+23 / 23 项功能测试通过。
+原始分类器判对 13 / 16 条。

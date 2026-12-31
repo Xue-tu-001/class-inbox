@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "class-inbox": {
+      "command": "node",
+      "args": [
+        "D:/class-inbox/server.js"
+      ]
+    }
+  }
+}

@@ -1,0 +1,249 @@
+[
+  {
+    "send": {
+      "jsonrpc": "2.0",
+      "method": "initialize",
+      "params": {
+        "protocolVersion": "2025-06-18",
+        "capabilities": {},
+        "clientInfo": {
+          "name": "class-inbox-client",
+          "version": "1.0.0"
+        }
+      },
+      "id": 1
+    }
+  },
+  {
+    "receive": {
+      "jsonrpc": "2.0",
+      "id": 1,
+      "result": {
+        "protocolVersion": "2025-06-18",
+        "capabilities": {
+          "tools": {
+            "listChanged": false
+          }
+        },
+        "serverInfo": {
+          "name": "class-inbox",
+          "version": "1.0.0"
+        }
+      }
+    }
+  },
+  {
+    "send": {
+      "jsonrpc": "2.0",
+      "method": "notifications/initialized",
+      "params": {}
+    }
+  },
+  {
+    "send": {
+      "jsonrpc": "2.0",
+      "method": "tools/list",
+      "params": {},
+      "id": 3
+    }
+  },
+  {
+    "receive": {
+      "jsonrpc": "2.0",
+      "id": 3,
+      "result": {
+        "tools": [
+          {
+            "name": "extract_notices",
+            "description": "从带时间和发布者的班级消息中提取待办。只读。",
+            "inputSchema": {
+              "type": "object",
+              "properties": {
+                "text": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 40000
+                },
+                "now": {
+                  "type": "string",
+                  "description": "北京时间 YYYY-MM-DD HH:mm"
+                }
+              },
+              "required": [
+                "text",
+                "now"
+              ],
+              "additionalProperties": false
+            }
+          },
+          {
+            "name": "audit_tasks",
+            "description": "检查截止时间和优先级。只读。",
+            "inputSchema": {
+              "type": "object",
+              "properties": {
+                "tasks": {
+                  "type": "array",
+                  "items": {
+                    "type": "object"
+                  },
+                  "maxItems": 500
+                },
+                "now": {
+                  "type": "string",
+                  "description": "北京时间 YYYY-MM-DD HH:mm"
+                }
+              },
+              "required": [
+                "tasks",
+                "now"
+              ],
+              "additionalProperties": false
+            }
+          }
+        ]
+      }
+    }
+  },
+  {
+    "send": {
+      "jsonrpc": "2.0",
+      "method": "tools/call",
+      "params": {
+        "name": "extract_notices",
+        "arguments": {
+          "text": "[2026-12-30 19:00 林老师] 明晚8点前交实验报告。\n[2026-12-31 08:00 林老师] 更正，昨晚的实验报告改为后天中午12点截止。\n[2026-12-31 09:00 班长] 明早9点前提交分组名单。\n[2026-12-31 09:10 同学甲] 收到，谢谢。\n[2026-12-31 09:20 助教] 请上传演示视频，截止待定。\n",
+          "now": "2026-12-31 10:00"
+        }
+      },
+      "id": 4
+    }
+  },
+  {
+    "receive": {
+      "jsonrpc": "2.0",
+      "id": 4,
+      "result": {
+        "content": [
+          {
+            "type": "text",
+            "text": "{\"now\":\"2026-12-31 10:00\",\"tasks\":[{\"publisher\":\"班长\",\"title\":\"提交分组名单\",\"published\":\"2026-12-31 09:00\",\"due\":\"2027-01-01 09:00\",\"lines\":[3],\"priority\":\"P1\"},{\"publisher\":\"林老师\",\"title\":\"提交实验报告\",\"published\":\"2026-12-30 19:00\",\"due\":\"2027-01-02 12:00\",\"lines\":[1,2],\"updated\":\"2026-12-31 08:00\",\"priority\":\"P2\"},{\"publisher\":\"助教\",\"title\":\"上传演示视频\",\"published\":\"2026-12-31 09:20\",\"due\":null,\"lines\":[5],\"priority\":\"P3\"}],\"review\":[],\"log\":[{\"line\":1,\"action\":\"add\",\"title\":\"提交实验报告\",\"due\":\"2026-12-31 20:00\",\"label\":\"task\",\"margin\":2.265},{\"line\":2,\"action\":\"merge\",\"previous\":\"2026-12-31 20:00\",\"due\":\"2027-01-02 12:00\"},{\"line\":3,\"action\":\"add\",\"title\":\"提交分组名单\",\"due\":\"2027-01-01 09:00\",\"label\":\"task\",\"margin\":4.71},{\"line\":4,\"action\":\"skip\",\"label\":\"chat\",\"margin\":-7.905},{\"line\":5,\"action\":\"add\",\"title\":\"上传演示视频\",\"due\":null,\"label\":\"task\",\"margin\":4.724}]}"
+          }
+        ],
+        "isError": false
+      }
+    }
+  },
+  {
+    "send": {
+      "jsonrpc": "2.0",
+      "method": "tools/call",
+      "params": {
+        "name": "audit_tasks",
+        "arguments": {
+          "tasks": [
+            {
+              "publisher": "班长",
+              "title": "提交分组名单",
+              "published": "2026-12-31 09:00",
+              "due": "2027-01-01 09:00",
+              "lines": [
+                3
+              ],
+              "priority": "P1"
+            },
+            {
+              "publisher": "林老师",
+              "title": "提交实验报告",
+              "published": "2026-12-30 19:00",
+              "due": "2027-01-02 12:00",
+              "lines": [
+                1,
+                2
+              ],
+              "updated": "2026-12-31 08:00",
+              "priority": "P2"
+            },
+            {
+              "publisher": "助教",
+              "title": "上传演示视频",
+              "published": "2026-12-31 09:20",
+              "due": null,
+              "lines": [
+                5
+              ],
+              "priority": "P3"
+            }
+          ],
+          "now": "2026-12-31 10:00"
+        }
+      },
+      "id": 5
+    }
+  },
+  {
+    "receive": {
+      "jsonrpc": "2.0",
+      "id": 5,
+      "result": {
+        "content": [
+          {
+            "type": "text",
+            "text": "{\"checked\":3,\"issues\":[{\"index\":2,\"reason\":\"向助教确认“上传演示视频”的截止时间\"}]}"
+          }
+        ],
+        "isError": false
+      }
+    }
+  },
+  {
+    "send": {
+      "jsonrpc": "2.0",
+      "method": "tools/call",
+      "params": {
+        "name": "unknown",
+        "arguments": {}
+      },
+      "id": 6
+    }
+  },
+  {
+    "receive": {
+      "jsonrpc": "2.0",
+      "id": 6,
+      "error": {
+        "code": -32602,
+        "message": "Unknown tool"
+      }
+    }
+  },
+  {
+    "send": {
+      "jsonrpc": "2.0",
+      "method": "tools/call",
+      "params": {
+        "name": "extract_notices",
+        "arguments": {
+          "text": "[2026-12-30 19:00 林老师] 明晚8点前交实验报告。\n[2026-12-31 08:00 林老师] 更正，昨晚的实验报告改为后天中午12点截止。\n[2026-12-31 09:00 班长] 明早9点前提交分组名单。\n[2026-12-31 09:10 同学甲] 收到，谢谢。\n[2026-12-31 09:20 助教] 请上传演示视频，截止待定。\n",
+          "now": "2026-13-01 00:00"
+        }
+      },
+      "id": 7
+    }
+  },
+  {
+    "receive": {
+      "jsonrpc": "2.0",
+      "id": 7,
+      "result": {
+        "content": [
+          {
+            "type": "text",
+            "text": "日期或时间无效"
+          }
+        ],
+        "isError": true
+      }
+    }
+  }
+]
